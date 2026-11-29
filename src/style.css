@@ -63,6 +63,12 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
+.logo {
+  flex: none;
+  width: 29px;
+  height: 29px;
+}
+
 .brand {
   display: flex;
   flex-direction: column;
@@ -197,6 +203,13 @@ body {
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: center;
 }
 
 .button:focus-visible {

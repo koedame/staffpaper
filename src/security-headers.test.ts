@@ -6,6 +6,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import html from "../index.html?raw";
 import file from "../public/_headers?raw";
 
 /** `_headers` の `/*` の節を { ヘッダ名（小文字）: 値 } にする。 */
@@ -78,5 +79,21 @@ describe("本番の配信ヘッダ", () => {
     expect(headers["strict-transport-security"]).toBe("max-age=15552000");
     expect(headers["x-content-type-options"]).toBe("nosniff");
     expect(headers["referrer-policy"]).toBe("no-referrer");
+  });
+
+  it("画面に「サーバには何も送りません」と書いてあるとき、通信の許可も、画面の中の通信のコードも、それと食い違わないこと", () => {
+    expect(html).toContain("ブラウザの中で作ります。サーバには何も送りません");
+    // 配信ヘッダ側: 通信先は自分のオリジンだけ、フォームの送信先は無い（上のテストと同じ値を、補足文の根拠として固定する）
+    expect(csp()["connect-src"]).toEqual(["'self'"]);
+    expect(csp()["form-action"]).toEqual(["'none'"]);
+    // 実装側: 画面のコードに、通信を始める API を書いていない
+    const sources = import.meta.glob("./*.ts", { query: "?raw", import: "default", eager: true });
+    const sending = /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\b/;
+    for (const [path, code] of Object.entries(sources)) {
+      if (path.endsWith(".test.ts")) continue;
+      expect(code, `${path} が通信を始める API を使っている`).not.toMatch(sending);
+    }
+    // フォームに送信先を書いていない（書くと、送信しない前提が崩れる）
+    expect(html).not.toMatch(/<form[^>]*\saction=/);
   });
 });
