@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import html from "../index.html?raw";
 import file from "../public/_headers?raw";
+import { TEXT } from "./i18n.ts";
 
 /** `_headers` の `/*` の節を { ヘッダ名（小文字）: 値 } にする。 */
 function rootHeaders(): Record<string, string> {
@@ -83,6 +84,7 @@ describe("本番の配信ヘッダ", () => {
 
   it("画面に「サーバには何も送りません」と書いてあるとき、通信の許可も、画面の中の通信のコードも、それと食い違わないこと", () => {
     expect(html).toContain("ブラウザの中で作ります。サーバには何も送りません");
+    expect(TEXT.downloadNote.en).toBe("Made in your browser. Nothing is sent to a server");
     // 配信ヘッダ側: 通信先は自分のオリジンだけ、フォームの送信先は無い（上のテストと同じ値を、補足文の根拠として固定する）
     expect(csp()["connect-src"]).toEqual(["'self'"]);
     expect(csp()["form-action"]).toEqual(["'none'"]);

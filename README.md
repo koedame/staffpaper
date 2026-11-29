@@ -9,8 +9,8 @@ English · [日本語](README.ja.md)
 ### [Open staffpaper →](https://staffpaper.koeda.me)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-  <img alt="The page with A4, 12 staves and a title field chosen: paper and layout on the left, a preview of the finished sheet on the right" src="docs/images/hero-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-en-dark.png">
+  <img alt="The page with A4, 12 staves and a title field chosen: paper and layout on the left, a preview of the finished sheet on the right" src="docs/images/hero-en-light.png">
 </picture>
 
 [![check](https://github.com/koedame/staffpaper/actions/workflows/check.yml/badge.svg)](https://github.com/koedame/staffpaper/actions/workflows/check.yml)
@@ -27,7 +27,7 @@ Choose the paper and the layout. No app to install, no account.
 You see the finished sheet first, then get a PDF ready to print.
 
 > [!NOTE]
-> The interface is in Japanese for now. The three choices are paper (用紙), layout (段組み) and title field (タイトル欄), and the button is **PDF をダウンロード** (Download PDF).
+> The page is in English and Japanese. It follows your browser's language setting: Japanese if that is what you prefer, English otherwise.
 
 ## Highlights
 
@@ -40,8 +40,8 @@ You see the finished sheet first, then get a PDF ready to print.
 ## Use it
 
 1. Open [staffpaper.koeda.me](https://staffpaper.koeda.me).
-2. Choose the paper (用紙), the layout (段組み) and the title field (タイトル欄: なし = none, あり = with). The preview on the right follows.
-3. Press **PDF をダウンロード** (Download PDF) and print it.
+2. Choose the paper, the layout and the title field. The preview on the right follows.
+3. Press **Download PDF** and print it.
 
 ## Privacy
 

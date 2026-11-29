@@ -108,7 +108,7 @@ describe("用紙", () => {
 
 describe("段組み", () => {
   it.each(combinations.filter(({ layout }) => layout.kind === "single"))(
-    "$paper.label・$layout.label・タイトル欄$title のとき、面ごとに段数 × 5 本の横線が引かれること",
+    "$paper.label.ja・$layout.label.ja・タイトル欄$title のとき、面ごとに段数 × 5 本の横線が引かれること",
     ({ paper, layout, titleField }) => {
       const pdf = text(createStaffPaper(paper.id, layout.id, titleField).bytes);
       expect(staffLines(pdf, paper)).toHaveLength(layout.count * 5 * paper.columns);
@@ -147,7 +147,7 @@ describe("段組み", () => {
   });
 
   it.each(combinations)(
-    "$paper.label・$layout.label・タイトル欄$title のとき、線は各面の余白の内側に、波かっこは左の余白に収まること",
+    "$paper.label.ja・$layout.label.ja・タイトル欄$title のとき、線は各面の余白の内側に、波かっこは左の余白に収まること",
     ({ paper, layout, titleField }) => {
       const pdf = text(createStaffPaper(paper.id, layout.id, titleField).bytes);
       const tolerance = 0.01;
@@ -180,7 +180,7 @@ describe("段組み", () => {
   );
 
   it.each(combinations)(
-    "$paper.label・$layout.label・タイトル欄$title のとき、五線が重ならず上から順に並ぶこと",
+    "$paper.label.ja・$layout.label.ja・タイトル欄$title のとき、五線が重ならず上から順に並ぶこと",
     ({ paper, layout, titleField }) => {
       const pdf = text(createStaffPaper(paper.id, layout.id, titleField).bytes);
       // 左の面の五線を上から並べ、5 本ずつを 1 段として見る
@@ -201,7 +201,7 @@ describe("段組み", () => {
 
 describe("タイトル欄", () => {
   it.each(PAPERS)(
-    "$label でタイトル欄ありを選んだとき、面ごとに中央へ 120mm の線が 1 本引かれること",
+    "$label.ja でタイトル欄ありを選んだとき、面ごとに中央へ 120mm の線が 1 本引かれること",
     (paper) => {
       const pdf = text(createStaffPaper(paper.id, "12staves", true).bytes);
       const faceWidth = paper.width / paper.columns;
@@ -217,13 +217,13 @@ describe("タイトル欄", () => {
     },
   );
 
-  it.each(PAPERS)("$label でタイトル欄なしを選んだとき、120mm の線が引かれないこと", (paper) => {
+  it.each(PAPERS)("$label.ja でタイトル欄なしを選んだとき、120mm の線が引かれないこと", (paper) => {
     const pdf = text(createStaffPaper(paper.id, "12staves", false).bytes);
     expect(titleLines(pdf)).toHaveLength(0);
   });
 
   it.each(combinations.filter(({ titleField }) => titleField))(
-    "$paper.label・$layout.label でタイトル欄ありを選んだとき、五線が欄より下に収まること",
+    "$paper.label.ja・$layout.label.ja でタイトル欄ありを選んだとき、五線が欄より下に収まること",
     ({ paper, layout }) => {
       const pdf = text(createStaffPaper(paper.id, layout.id, true).bytes);
       const top = (paper.height - MARGIN.top - TITLE_FIELD.height) * PT_PER_MM;
@@ -253,9 +253,18 @@ describe("タイトル欄", () => {
   });
 
   it("タイトル欄ありを選んだとき、組み合わせの説明にそれが入ること", () => {
-    expect(describeStaffPaper("A4", "12staves", true)).toBe("A4・12 段・タイトル欄あり");
-    expect(describeStaffPaper("A3-spread", "grand-staff-06systems", false)).toBe(
+    expect(describeStaffPaper("A4", "12staves", true, "ja")).toBe("A4・12 段・タイトル欄あり");
+    expect(describeStaffPaper("A3-spread", "grand-staff-06systems", false, "ja")).toBe(
       "A3（A4 見開き）・大譜表 6 組",
+    );
+  });
+
+  it("英語を選んだとき、組み合わせの説明が英語で出ること", () => {
+    expect(describeStaffPaper("A4", "12staves", true, "en")).toBe(
+      "A4 · 12 staves · with title field",
+    );
+    expect(describeStaffPaper("A3-spread", "grand-staff-06systems", false, "en")).toBe(
+      "A3 (A4 spread) · Grand staff, 6 systems",
     );
   });
 
@@ -268,7 +277,7 @@ describe("タイトル欄", () => {
 
 describe("PDF のファイル", () => {
   it.each(combinations)(
-    "$paper.label・$layout.label・タイトル欄$title のとき、相互参照表が各オブジェクトの位置を指していること",
+    "$paper.label.ja・$layout.label.ja・タイトル欄$title のとき、相互参照表が各オブジェクトの位置を指していること",
     ({ paper, layout, titleField }) => {
       const bytes = createStaffPaper(paper.id, layout.id, titleField).bytes;
       const pdf = text(bytes);

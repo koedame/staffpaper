@@ -29,13 +29,14 @@ pnpm build && pnpm screenshot           # 各画面を実ブラウザで撮っ�
 見た目・レイアウト・実寸はユニットテストでは測れないので、画面を変えたら撮って目で見ます。
 各画面で PDF のダウンロードまで押し、CSP の違反・コンソールのエラー・ダウンロードの失敗があれば落ちます。
 
-README の絵は `docs/images/hero-light.png` と `hero-dark.png`（`readme-hero-light` / `readme-hero-dark` の撮影結果）です。画面の見た目を変えたら撮り直します。
+README の絵は `docs/images/hero-{en,ja}-{light,dark}.png`（`readme-hero-{en,ja}-{light,dark}` の撮影結果。README.md は英語、README.ja.md は日本語の画面）です。画面の見た目を変えたら撮り直します。
 
 ## 構成
 
 ```
 index.html              画面（設定とプレビュー）
-src/main.ts             画面の選択肢を作り、選ばれた組み合わせを描いてダウンロードさせる
+src/main.ts             画面の選択肢を作り、選ばれた組み合わせを描いてダウンロードさせる。画面の言語もここで決めて差し替える
+src/i18n.ts             画面の文言（日本語・英語）と、言語設定からの言語の選び方。index.html は日本語で書き、data-i18n の所を英語のときだけ差し替える
 src/style.css           画面の見た目。色と角丸のトークン（CSS のカスタムプロパティ）の正本
 src/staff-paper.ts      用紙・段組み・タイトル欄の定義と、五線の割り付け
 src/preview.ts          割り付けを SVG にする（PDF と同じ図形を使う）
@@ -46,5 +47,6 @@ scripts/screenshot.mjs  各画面を実ブラウザで撮る
 docs/design-export/     デザインファイル（ui.pen）を削除した時点の絵（PNG）。記録なので更新しない
 ```
 
-段組みを足すときは `src/staff-paper.ts` の `LAYOUTS` に 1 行足す。画面の選択肢もそこから作られる。
+段組みを足すときは `src/staff-paper.ts` の `LAYOUTS` に 1 行足す（`label` は日本語と英語の両方）。画面の選択肢もそこから作られる。
+画面の言語はブラウザの言語設定（`navigator.languages`）で決まる。並びの中で最初の日本語か英語に合わせ、どちらも無ければ英語。`pnpm screenshot` は両方の言語で撮り、英語の画面に日本語が残っていれば落ちる。
 プレビューと PDF は同じ `Sheet`（mm の図形の集まり）から描くので、見えている形と PDF の中身はずれない。
