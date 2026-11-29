@@ -1,0 +1,2 @@
+# Do not install versions published within the last 3 days (minutes).
+minimumReleaseAge: 4320

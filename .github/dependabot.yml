@@ -7,6 +7,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Do not pick up versions published within the last week.
+    cooldown:
+      default-days: 7
     groups:
       npm-minor-patch:
         update-types: ["minor", "patch"]
@@ -17,6 +20,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Do not pick up versions published within the last week.
+    cooldown:
+      default-days: 7
     groups:
       # CodeQL の init と analyze は同じ版でないと解析が動かない。片方だけを上げる PR は落ちるので、1 本にまとめる。
       codeql-action:
