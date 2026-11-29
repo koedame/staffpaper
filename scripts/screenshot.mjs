@@ -27,6 +27,9 @@ const MOBILE = { width: 390, height: 934 };
 // README のヒーロー画像。GitHub で映える横長（16:9）で撮り、docs/images/ に写す。
 // README.md は英語の画面（readme-hero-en-*）、README.ja.md は日本語の画面（readme-hero-ja-*）
 const HERO = { width: 1280, height: 720 };
+// リンクを貼ったときのカード画像（OGP）。X・Slack などが 1200×630 で切り出す大きさ。
+// 倍率 1 で撮って public/ogp.png に置く（配るときは dist/ogp.png になる）
+const OGP = { width: 1200, height: 630 };
 
 /** dist/_headers の `/*` の節（全レスポンスに付けるヘッダ）を [名前, 値] の並びにする */
 async function rootHeaders() {
@@ -92,6 +95,12 @@ const SCREENS = [
   ...both("mobile-dark-%-a4-8staves", MOBILE, "dark", "a4", 8, false),
   ...both("readme-hero-%-light", HERO, "light", "a4", 12, true),
   ...both("readme-hero-%-dark", HERO, "dark", "a4", 12, true),
+  // カード画像は日本語の画面だけ。index.html の og:description も日本語なので合わせる
+  {
+    ...both("ogp", OGP, "light", "a4", 12, true)[0],
+    scale: 1,
+    out: fileURLToPath(new URL("../public/ogp.png", import.meta.url)),
+  },
 ];
 
 const HEADERS = await rootHeaders();
@@ -123,7 +132,7 @@ for (const screen of SCREENS) {
     viewport: screen.viewport,
     colorScheme: screen.colorScheme,
     locale: screen.locale,
-    deviceScaleFactor: 2,
+    deviceScaleFactor: screen.scale ?? 2,
     acceptDownloads: true,
   });
   // CSP の違反は、読み込みを止められたものも実行時に弾かれたものも、このイベントで拾える
@@ -151,7 +160,7 @@ for (const screen of SCREENS) {
   for (const label of screen.choose) {
     await page.getByRole("radio", { name: label, exact: true }).check({ force: true });
   }
-  await page.screenshot({ path: join(OUT, `${screen.name}.png`) });
+  await page.screenshot({ path: screen.out ?? join(OUT, `${screen.name}.png`) });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: screen.download }).click(),
