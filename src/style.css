@@ -1,4 +1,4 @@
-/* 色と角丸は ui.pen のテーマ変数と同じ値。light / dark の 2 つを持つ */
+/* 色と角丸のトークンの正本。light / dark の 2 つを持つ（デザインファイルは廃止。当時の絵は docs/design-export/） */
 :root {
   --bg: #f5f4f0;
   --surface: #ffffff;
@@ -16,7 +16,7 @@
   --radius: 8px;
 
   color-scheme: light dark;
-  /* ui.pen の指定は Noto Sans JP。入っていない環境では OS の UI フォントに落とす
+  /* 指定は Noto Sans JP。入っていない環境では OS の UI フォントに落とす
      （フォントを配ると外部への通信が要るので、ここでは持たない） */
   font-family: "Noto Sans JP", system-ui, sans-serif;
   line-height: 1.6;
