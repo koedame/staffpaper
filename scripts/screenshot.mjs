@@ -74,7 +74,7 @@ function both(name, viewport, colorScheme, paper, layout, titleField) {
     const labels = LABELS[locale];
     const layoutLabel = layout === "grand" ? labels.grand : labels.staves(layout);
     return {
-      name: name.replace("%", code),
+      name: name.replaceAll("%", code),
       locale,
       viewport,
       colorScheme,
