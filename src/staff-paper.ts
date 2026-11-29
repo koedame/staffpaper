@@ -3,6 +3,7 @@
 // 割り付けの結果は Sheet（mm の図形の集まり）として取り出せる。画面のプレビューは
 // PDF と同じ Sheet から描くので、見えている形と PDF の中身がずれない。
 
+import { type Locale, type Localized, SUMMARY_SEPARATOR, SUMMARY_TITLE_FIELD } from "./i18n.ts";
 import { buildPdf, num } from "./pdf.ts";
 
 const PT_PER_MM = 72 / 25.4;
@@ -16,7 +17,7 @@ export const TITLE_FIELD = { height: 20, lineY: 13, lineLength: 120 } as const;
 
 export type Paper = {
   id: string;
-  label: string;
+  label: Localized;
   /** mm */
   width: number;
   /** mm */
@@ -26,14 +27,20 @@ export type Paper = {
 };
 
 export const PAPERS = [
-  { id: "A4", label: "A4", width: 210, height: 297, columns: 1 },
-  { id: "A3-spread", label: "A3（A4 見開き）", width: 420, height: 297, columns: 2 },
+  { id: "A4", label: { ja: "A4", en: "A4" }, width: 210, height: 297, columns: 1 },
+  {
+    id: "A3-spread",
+    label: { ja: "A3（A4 見開き）", en: "A3 (A4 spread)" },
+    width: 420,
+    height: 297,
+    columns: 2,
+  },
 ] as const satisfies readonly Paper[];
 
 export type Layout =
   | {
       id: string;
-      label: string;
+      label: Localized;
       kind: "single";
       /** 段数 */
       count: number;
@@ -42,7 +49,7 @@ export type Layout =
     }
   | {
       id: string;
-      label: string;
+      label: Localized;
       kind: "grand";
       /** 大譜表の組数 */
       count: number;
@@ -54,15 +61,51 @@ export type Layout =
 
 // 段数が少ないほど、五線 1 段を大きく書ける
 export const LAYOUTS = [
-  { id: "06staves", label: "6 段", kind: "single", count: 6, staffHeight: 10 },
-  { id: "08staves", label: "8 段", kind: "single", count: 8, staffHeight: 9 },
-  { id: "10staves", label: "10 段", kind: "single", count: 10, staffHeight: 8 },
-  { id: "12staves", label: "12 段", kind: "single", count: 12, staffHeight: 7.5 },
-  { id: "14staves", label: "14 段", kind: "single", count: 14, staffHeight: 7 },
-  { id: "16staves", label: "16 段", kind: "single", count: 16, staffHeight: 6.5 },
+  {
+    id: "06staves",
+    label: { ja: "6 段", en: "6 staves" },
+    kind: "single",
+    count: 6,
+    staffHeight: 10,
+  },
+  {
+    id: "08staves",
+    label: { ja: "8 段", en: "8 staves" },
+    kind: "single",
+    count: 8,
+    staffHeight: 9,
+  },
+  {
+    id: "10staves",
+    label: { ja: "10 段", en: "10 staves" },
+    kind: "single",
+    count: 10,
+    staffHeight: 8,
+  },
+  {
+    id: "12staves",
+    label: { ja: "12 段", en: "12 staves" },
+    kind: "single",
+    count: 12,
+    staffHeight: 7.5,
+  },
+  {
+    id: "14staves",
+    label: { ja: "14 段", en: "14 staves" },
+    kind: "single",
+    count: 14,
+    staffHeight: 7,
+  },
+  {
+    id: "16staves",
+    label: { ja: "16 段", en: "16 staves" },
+    kind: "single",
+    count: 16,
+    staffHeight: 6.5,
+  },
   {
     id: "grand-staff-06systems",
-    label: "大譜表 6 組",
+    label: { ja: "大譜表 6 組", en: "Grand staff, 6 systems" },
     kind: "grand",
     count: 6,
     staffHeight: 7,
@@ -110,15 +153,19 @@ export function drawSheet(paperId: PaperId, layoutId: LayoutId, titleField: bool
   return { width: paper.width, height: paper.height, shapes };
 }
 
-/** 選んだ組み合わせを画面に出す文字列。「A4・12 段・タイトル欄あり」 */
+/** 選んだ組み合わせを画面に出す文字列。日本語なら「A4・12 段・タイトル欄あり」、英語なら「A4 · 12 staves · with title field」 */
 export function describeStaffPaper(
   paperId: PaperId,
   layoutId: LayoutId,
   titleField: boolean,
+  locale: Locale,
 ): string {
-  const parts: string[] = [find(PAPERS, paperId).label, find(LAYOUTS, layoutId).label];
-  if (titleField) parts.push("タイトル欄あり");
-  return parts.join("・");
+  const parts: string[] = [
+    find(PAPERS, paperId).label[locale],
+    find(LAYOUTS, layoutId).label[locale],
+  ];
+  if (titleField) parts.push(SUMMARY_TITLE_FIELD[locale]);
+  return parts.join(SUMMARY_SEPARATOR[locale]);
 }
 
 export function createStaffPaper(

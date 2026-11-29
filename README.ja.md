@@ -9,8 +9,8 @@
 ### [staffpaper を開く →](https://staffpaper.koeda.me)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-  <img alt="A4・12 段・タイトル欄ありを選んだ画面。左で用紙と段組みを選び、右に仕上がりのプレビューが出る" src="docs/images/hero-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-ja-dark.png">
+  <img alt="A4・12 段・タイトル欄ありを選んだ画面。左で用紙と段組みを選び、右に仕上がりのプレビューが出る" src="docs/images/hero-ja-light.png">
 </picture>
 
 [![check](https://github.com/koedame/staffpaper/actions/workflows/check.yml/badge.svg)](https://github.com/koedame/staffpaper/actions/workflows/check.yml)

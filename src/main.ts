@@ -1,3 +1,4 @@
+import { pickLocale, TEXT, type TextKey, TITLE_FIELDS } from "./i18n.ts";
 import { renderSheet } from "./preview.ts";
 import {
   createStaffPaper,
@@ -11,26 +12,26 @@ import {
 
 const DEFAULT_PAPER: PaperId = "A4";
 const DEFAULT_LAYOUT: LayoutId = "12staves";
-/** タイトル欄の選択肢。値は「欄を取るか」なので、画面の外には持ち出さない */
-const TITLE_FIELDS = [
-  { value: "none", label: "なし" },
-  { value: "title", label: "あり" },
-] as const;
 const DEFAULT_TITLE_FIELD = "none";
+
+const locale = pickLocale(navigator.languages);
+translatePage();
 
 const form = element("form", HTMLFormElement);
 const sheet = element("sheet", SVGSVGElement);
 const summary = element("summary", HTMLElement);
 
 element("paper-options", HTMLElement).append(
-  ...PAPERS.map((paper) => option("paper", paper.id, paper.label, paper.id === DEFAULT_PAPER)),
+  ...PAPERS.map((paper) =>
+    option("paper", paper.id, paper.label[locale], paper.id === DEFAULT_PAPER),
+  ),
 );
 element("layout-options", HTMLElement).append(
   ...LAYOUTS.map((layout) =>
     option(
       "layout",
       layout.id,
-      layout.label,
+      layout.label[locale],
       layout.id === DEFAULT_LAYOUT,
       layout.kind === "grand",
     ),
@@ -38,7 +39,7 @@ element("layout-options", HTMLElement).append(
 );
 element("title-options", HTMLElement).append(
   ...TITLE_FIELDS.map((field) =>
-    option("title", field.value, field.label, field.value === DEFAULT_TITLE_FIELD),
+    option("title", field.value, field.label[locale], field.value === DEFAULT_TITLE_FIELD),
   ),
 );
 
@@ -62,7 +63,7 @@ function showPreview(): void {
   const { paperId, layoutId, titleField } = selection();
   renderSheet(sheet, drawSheet(paperId, layoutId, titleField));
   // プレビューの中身は figcaption が言葉で言い直しているので、読み上げには出さない
-  summary.textContent = describeStaffPaper(paperId, layoutId, titleField);
+  summary.textContent = describeStaffPaper(paperId, layoutId, titleField, locale);
 }
 
 function selection(): { paperId: PaperId; layoutId: LayoutId; titleField: boolean } {
@@ -100,4 +101,18 @@ function element<T extends Element>(id: string, type: new () => T): T {
   const found = document.getElementById(id);
   if (!(found instanceof type)) throw new Error(`#${id} is missing`);
   return found;
+}
+
+/**
+ * index.html は日本語で書いてあるので、日本語以外のときだけ data-i18n の文言を差し替える。
+ * 日本語のときは何も変えず、書いてあるとおりに出す。
+ */
+function translatePage(): void {
+  document.documentElement.lang = locale;
+  if (locale === "ja") return;
+  document.title = TEXT.documentTitle[locale];
+  document.querySelector('meta[name="description"]')?.setAttribute("content", TEXT.tagline[locale]);
+  for (const target of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
+    target.textContent = TEXT[target.dataset.i18n as TextKey][locale];
+  }
 }

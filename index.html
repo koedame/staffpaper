@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="印刷用の五線紙を PDF で作る" />
-    <title>staffpaper — 五線紙を PDF で作る</title>
+    <title data-i18n="documentTitle">staffpaper — 五線紙を PDF で作る</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -13,21 +13,21 @@
       <img class="logo" src="/logo.svg" width="29" height="29" alt="" />
       <div class="brand">
         <h1>staffpaper</h1>
-        <p>印刷用の五線紙を PDF で作る</p>
+        <p data-i18n="tagline">印刷用の五線紙を PDF で作る</p>
       </div>
     </header>
     <main class="app">
       <form class="settings" id="form">
         <fieldset class="field">
-          <legend>用紙</legend>
+          <legend data-i18n="paper">用紙</legend>
           <div class="options options--pair" id="paper-options"></div>
         </fieldset>
         <fieldset class="field">
-          <legend>段組み</legend>
+          <legend data-i18n="layout">段組み</legend>
           <div class="options options--layout" id="layout-options"></div>
         </fieldset>
         <fieldset class="field">
-          <legend>タイトル欄</legend>
+          <legend data-i18n="titleField">タイトル欄</legend>
           <div class="options options--pair" id="title-options"></div>
         </fieldset>
         <div class="download">
@@ -48,9 +48,9 @@
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <path d="m7 10 5 5 5-5" />
             </svg>
-            PDF をダウンロード
+            <span data-i18n="download">PDF をダウンロード</span>
           </button>
-          <p class="note" id="download-note">ブラウザの中で作ります。サーバには何も送りません</p>
+          <p class="note" id="download-note" data-i18n="downloadNote">ブラウザの中で作ります。サーバには何も送りません</p>
         </div>
       </form>
       <figure class="preview">

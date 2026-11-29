@@ -24,7 +24,8 @@ const TYPES = {
 
 const PC = { width: 1280, height: 800 };
 const MOBILE = { width: 390, height: 934 };
-// README のヒーロー画像。GitHub で映える横長（16:9）で撮り、docs/images/ に写す
+// README のヒーロー画像。GitHub で映える横長（16:9）で撮り、docs/images/ に写す。
+// README.md は英語の画面（readme-hero-en-*）、README.ja.md は日本語の画面（readme-hero-ja-*）
 const HERO = { width: 1280, height: 720 };
 
 /** dist/_headers の `/*` の節（全レスポンスに付けるヘッダ）を [名前, 値] の並びにする */
@@ -41,49 +42,56 @@ async function rootHeaders() {
   return headers;
 }
 
+// 画面の言語はブラウザの言語設定（navigator.languages）で決まるので、撮るときも設定を変えて開く。
+// 選択肢と PDF のボタンは、画面に出ている名前で押す
+const LABELS = {
+  "ja-JP": {
+    a4: "A4",
+    a3: "A3（A4 見開き）",
+    staves: (n) => `${n} 段`,
+    grand: "大譜表 6 組",
+    none: "なし",
+    title: "あり",
+    download: "PDF をダウンロード",
+  },
+  "en-US": {
+    a4: "A4",
+    a3: "A3 (A4 spread)",
+    staves: (n) => `${n} staves`,
+    grand: "Grand staff, 6 systems",
+    none: "None",
+    title: "With title",
+    download: "Download PDF",
+  },
+};
+
+/** 同じ構図の画面を、日本語（ja）と英語（en）の両方で撮る */
+function both(name, viewport, colorScheme, paper, layout, titleField) {
+  return [
+    ["ja", "ja-JP"],
+    ["en", "en-US"],
+  ].map(([code, locale]) => {
+    const labels = LABELS[locale];
+    const layoutLabel = layout === "grand" ? labels.grand : labels.staves(layout);
+    return {
+      name: name.replaceAll("%", code),
+      locale,
+      viewport,
+      colorScheme,
+      choose: [labels[paper], layoutLabel, titleField ? labels.title : labels.none],
+      download: labels.download,
+    };
+  });
+}
+
 const SCREENS = [
-  {
-    name: "pc-a4-12staves-title",
-    viewport: PC,
-    colorScheme: "light",
-    choose: ["A4", "12 段", "あり"],
-  },
-  {
-    name: "pc-a3-grand-staff",
-    viewport: PC,
-    colorScheme: "light",
-    choose: ["A3（A4 見開き）", "大譜表 6 組", "なし"],
-  },
-  {
-    name: "mobile-a4-12staves-title",
-    viewport: MOBILE,
-    colorScheme: "light",
-    choose: ["A4", "12 段", "あり"],
-  },
-  {
-    name: "mobile-a3-16staves-title",
-    viewport: MOBILE,
-    colorScheme: "light",
-    choose: ["A3（A4 見開き）", "16 段", "あり"],
-  },
-  {
-    name: "mobile-dark-a4-8staves",
-    viewport: MOBILE,
-    colorScheme: "dark",
-    choose: ["A4", "8 段", "なし"],
-  },
-  {
-    name: "readme-hero-light",
-    viewport: HERO,
-    colorScheme: "light",
-    choose: ["A4", "12 段", "あり"],
-  },
-  {
-    name: "readme-hero-dark",
-    viewport: HERO,
-    colorScheme: "dark",
-    choose: ["A4", "12 段", "あり"],
-  },
+  ...both("pc-%-a4-12staves-title", PC, "light", "a4", 12, true),
+  ...both("pc-%-a3-grand-staff", PC, "light", "a3", "grand", false),
+  ...both("mobile-%-a4-12staves-title", MOBILE, "light", "a4", 12, true),
+  ...both("mobile-%-a3-16staves-title", MOBILE, "light", "a3", 16, true),
+  ...both("mobile-dark-%-a4-8staves", MOBILE, "dark", "a4", 8, false),
+  ...both("readme-hero-%-light", HERO, "light", "a4", 12, true),
+  ...both("readme-hero-%-dark", HERO, "dark", "a4", 12, true),
 ];
 
 const HEADERS = await rootHeaders();
@@ -114,6 +122,7 @@ for (const screen of SCREENS) {
   const page = await browser.newPage({
     viewport: screen.viewport,
     colorScheme: screen.colorScheme,
+    locale: screen.locale,
     deviceScaleFactor: 2,
     acceptDownloads: true,
   });
@@ -130,13 +139,22 @@ for (const screen of SCREENS) {
   });
   page.on("pageerror", (error) => problems.push(`${screen.name}: ${error.message}`));
   await page.goto(`http://127.0.0.1:${port}/`);
+  // 英語の画面に日本語が 1 文字でも残っていれば、訳し漏れ
+  const lang = await page.evaluate(() => document.documentElement.lang);
+  const text = await page.evaluate(() => `${document.title}\n${document.body.textContent}`);
+  if (lang !== screen.locale.slice(0, 2)) {
+    problems.push(`${screen.name}: html の lang が ${lang} になっている`);
+  }
+  if (screen.locale === "en-US" && /[぀-ヿ㐀-鿿]/.test(text)) {
+    problems.push(`${screen.name}: 英語の画面に日本語が残っている`);
+  }
   for (const label of screen.choose) {
     await page.getByRole("radio", { name: label, exact: true }).check({ force: true });
   }
   await page.screenshot({ path: join(OUT, `${screen.name}.png`) });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "PDF をダウンロード" }).click(),
+    page.getByRole("button", { name: screen.download }).click(),
   ]);
   const pdf = await readFile(await download.path());
   if (pdf.subarray(0, 5).toString() !== "%PDF-") {
