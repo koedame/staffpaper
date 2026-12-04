@@ -5,7 +5,8 @@
   --well: #eae8e2;
   --border: #dad7cf;
   --text-primary: #1f2937;
-  --text-secondary: #6b7280;
+  /* 地色（--bg）の上で 4.5:1 以上になる濃さ。#6b7280 は --bg の上で 4.39:1 だった */
+  --text-secondary: #5f6673;
   --accent: #1f2937;
   --on-accent: #ffffff;
   --paper: #ffffff;
@@ -14,6 +15,10 @@
   --control-border: #8f8b82;
   --focus: #2563eb;
   --radius: 8px;
+  --option-height: 40px;
+  /* 用紙の寸法の初期値（既定の A4）。JS が選ばれた用紙の寸法に差し替えるまで、プレビューの場所をこの比で取っておく */
+  --sheet-width: 210;
+  --sheet-height: 297;
 
   color-scheme: light dark;
   /* 指定は Noto Sans JP。入っていない環境では OS の UI フォントに落とす
@@ -121,10 +126,14 @@ body {
 
 .options--pair {
   grid-template-columns: repeat(2, 1fr);
+  /* 選択肢は JS が足すので、入る前から 1 行ぶんの場所を取って、後から下の要素を押し下げない */
+  min-height: var(--option-height);
 }
 
 .options--layout {
   grid-template-columns: repeat(3, 1fr);
+  /* 単段 6 つ（3 列で 2 行）と、1 行使うグランドスタッフ 1 つ */
+  min-height: calc(var(--option-height) * 3 + 8px * 2);
 }
 
 .option {
@@ -132,7 +141,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  height: var(--option-height);
   border: 1px solid var(--control-border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -315,8 +324,8 @@ body {
     border-right: 1px solid var(--border);
   }
 
-  .option {
-    height: 44px;
+  :root {
+    --option-height: 44px;
   }
 
   /* 選んでから押すまでの距離を詰めるため、設定の直下に置く */
@@ -349,6 +358,8 @@ body {
     width: auto;
     height: auto;
     clip-path: none;
+    /* 説明は JS が入れるので、入る前から 1 行ぶんの場所を取っておく */
+    min-height: 1lh;
     font-size: 13px;
     color: var(--text-secondary);
   }
