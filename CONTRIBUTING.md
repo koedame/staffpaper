@@ -44,6 +44,7 @@ src/pdf.ts              1 ページの PDF をライブラリなしで組み立�
 public/_headers         本番の配信に付けるヘッダ（CSP など）。中身は src/security-headers.test.ts が見張る
 public/third-party-licenses.txt  載せている他人の素材（Lucide のアイコン）の著作権表示と許諾の文面。素材を足したら同じファイルに足す（src/third-party-notice.test.ts が見張る）
 scripts/screenshot.mjs  各画面を実ブラウザで撮る
+scripts/make-icons.py   favicon.svg と同じ絵から icon-192.png・apple-touch-icon.png・favicon.ico（検索結果用。Google は SVG を読まない）を書き出す
 docs/design-export/     デザインファイル（ui.pen）を削除した時点の絵（PNG）。記録なので更新しない
 ```
 
